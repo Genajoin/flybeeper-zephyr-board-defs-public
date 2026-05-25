@@ -1,0 +1,26 @@
+// DK Rev 4 - FBF Target Device Tree Overlay
+// Эмуляция платы FBF (FlyBeeper F) на базе DK
+// Базовая конфигурация с LoRa
+
+/ {
+	compatible = "flybeeper,fbdk,fbf";
+	aliases {
+		lora0 = &lora;
+	};
+};
+
+// Конфигурация LoRa как в FBF
+&spi2 {
+	cs-gpios = <&gpio0 22 GPIO_ACTIVE_LOW>;
+	lora: sx1262@0 {
+		compatible = "semtech,sx1262";
+		reg = <0>;
+		label = "sx1262";
+		reset-gpios = <&gpio0 27 GPIO_ACTIVE_LOW>;
+		busy-gpios = <&gpio0 26 GPIO_ACTIVE_HIGH>;
+		dio1-gpios = <&gpio0 11 GPIO_ACTIVE_HIGH>;
+		tx-enable-gpios = <&gpio0 28 GPIO_ACTIVE_HIGH>;
+		spi-max-frequency = <8000000>;
+		dio2-tx-enable;
+	};
+};

@@ -1,0 +1,6 @@
+
+board_check_revision(
+  FORMAT NUMBER
+  DEFAULT_REVISION 4
+  VALID_REVISIONS 4
+)

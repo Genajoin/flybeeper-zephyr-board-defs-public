@@ -1,0 +1,21 @@
+# Copyright (c) 2023 Nordic Semiconductor ASA
+# Copyright (c) 2023-2026 Alpisto d.o.o.
+# SPDX-License-Identifier: Apache-2.0
+
+identifier: fbminibt
+name: FBminiBT
+type: mcu
+arch: arm
+ram: 64
+flash: 512
+toolchain:
+  - zephyr
+  - gnuarmemb
+  - xtools
+supported:
+  - adc
+  - ble
+  - gpio
+  - pwm
+  - spi
+  - watchdog

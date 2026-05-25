@@ -1,0 +1,22 @@
+// Copyright (c) 2023 Nordic Semiconductor ASA
+// Copyright (c) 2023-2026 Alpisto d.o.o.
+// SPDX-License-Identifier: Apache-2.0
+
+/ {
+	//model = "FBTAS rev6";
+	compatible = "flybeeper,fbtas,rev7";
+
+	vbatt {
+		status = "okay";
+		compatible = "voltage-divider", "battery-lic";
+		io-channels = <&adc 7>;
+		output-ohms = <2395502>;
+		full-ohms = <(5230000 + 2395502)>; // 5.23M + 5.23M||4.42M
+		// Режим «Открытый сток», также известный как «Открытый коллектор», представляет собой конфигурацию выхода, которая ведет себя как переключатель, который либо подключен к земле, либо отключен.
+		// если запишем 0 то на выходе будет 0, а если 1, то на выходе будет плавающее напряжение.
+		// значит потребление будет 4.2В/(1+3.9M)=1uA
+		power-gpios = <&gpio0 14 (GPIO_OPEN_DRAIN | GPIO_ACTIVE_LOW)>;
+	};
+
+};
+

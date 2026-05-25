@@ -1,0 +1,11 @@
+build/
+build_*/
+*.elf
+*.hex
+*.bin
+*.pem
+*.key
+.vscode/
+.idea/
+*.swp
+.DS_Store

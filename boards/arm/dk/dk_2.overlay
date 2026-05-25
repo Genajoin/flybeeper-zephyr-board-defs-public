@@ -1,0 +1,20 @@
+// DK Rev 2 - FBTAS Target Device Tree Overlay (No LoRa)
+// Эмуляция платы FBTAS (FlyBeeper TAS) на базе DK без LoRa
+// Конфигурация с датчиком давления и TAS
+
+/ {
+	compatible = "flybeeper,fbdk,fbtas";
+	aliases {
+		pressure0 = &spl06_node;
+	};
+};
+
+// Конфигурация только датчика давления (без LoRa)
+&spi2 {
+	cs-gpios = <&gpio0 30 GPIO_ACTIVE_LOW>;
+	spl06_node: spi-device@0 {
+		compatible = "goertek,spl06";
+		reg = <0>;
+		spi-max-frequency = <8000000>;
+	};
+};

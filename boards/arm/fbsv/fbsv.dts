@@ -1,0 +1,153 @@
+// Copyright (c) 2023 Nordic Semiconductor ASA
+// Copyright (c) 2023-2026 Alpisto d.o.o.
+// SPDX-License-Identifier: Apache-2.0
+
+/dts-v1/;
+#include <nordic/nrf52832_qfaa.dtsi>
+#include "fbsv-pinctrl.dtsi"
+
+/ {
+	model = "FBSV";
+	compatible = "flybeeper,fbsv";
+
+	chosen {
+		zephyr,sram = &sram0;
+		zephyr,flash = &flash0;
+		zephyr,code-partition = &slot0_partition;
+	};
+	buzzer_volume {
+		compatible = "gpio-keys";
+		en1: en_1 {
+			gpios = <&gpio0 29 0>;
+			label = "Vol 1";
+		};
+		en2: en_2 {
+			gpios = <&gpio0 28 0>;
+			label = "Vol 2";
+		};
+	};
+
+	leds {
+		compatible = "gpio-leds";
+		led0: led_0 {
+			gpios = <&gpio0 19 GPIO_ACTIVE_LOW>;
+			label = "Blue LED";
+		};
+	};
+	pwmleds {
+		compatible = "pwm-leds";
+		pwm_led0: pwm_led_0 {
+			pwms = <&pwm0 0 PWM_USEC(200) PWM_POLARITY_NORMAL>;
+		};
+	};
+	aliases {
+		led0 = &led0;
+		gled = &led0;
+		bled = &led0;
+		en1 = &en1;
+		en2 = &en2;
+		pwmbuzz = &pwm_led0;
+		bootloader-led0 = &led0;
+		mcuboot-led0 = &led0;
+		watchdog0 = &wdt0;
+		spl06=&spl06_node;
+	};
+	vbatt {
+		status = "okay";
+		compatible = "voltage-divider", "battery-lic";
+		io-channels = <&adc 7>;
+		output-ohms = <2395502>;
+		full-ohms = <(5230000 + 2395502)>; // 5.23M + 5.23M||4.42M
+		// Режим «Открытый сток», также известный как «Открытый коллектор», представляет собой конфигурацию выхода, которая ведет себя как переключатель, который либо подключен к земле, либо отключен.
+		// если запишем 0 то на выходе будет 0, а если 1, то на выходе будет плавающее напряжение.
+		// значит потребление будет 4.2В/(1+3.9M)=1uA
+		power-gpios = <&gpio0 14 (GPIO_OPEN_DRAIN | GPIO_ACTIVE_LOW)>;
+	};
+
+};
+
+&adc {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	#io-channel-cells = <1>;
+};
+
+&spi2 {
+	compatible = "nordic,nrf-spi";
+	status = "okay";
+	cs-gpios = <&gpio0 22 GPIO_ACTIVE_LOW>;
+	pinctrl-0 = <&spi2_default>;
+	pinctrl-1 = <&spi2_sleep>;
+	pinctrl-names = "default", "sleep";
+	spl06_node: spi-device@0 {
+		compatible = "goertek,spl06";
+		reg = <0>;
+		spi-max-frequency = <8000000>;
+	};
+};
+
+&gpiote {
+	status = "okay";
+};
+
+&gpio0 {
+	status = "okay";
+};
+
+&pwm0 {
+	status = "okay";
+	pinctrl-0 = <&pwm0_default>;
+	pinctrl-1 = <&pwm0_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&temp {
+	status = "disabled";
+};
+
+&flash0 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot_partition: partition@0 {
+			label = "mcuboot";
+			reg = <0x0 0xc000>;
+		};
+		slot0_partition: partition@c000 {
+			label = "image-0";
+			reg = <0xc000 0x38000>;
+		};
+		slot1_partition: partition@44000 {
+			label = "image-1";
+			reg = <0x44000 0x38000>;
+		};
+		storage_partition: partition@7c000 {
+			label = "storage";
+			reg = <0x7c000 0x4000>;
+		};
+	};
+};
+
+
+&nfct {
+	status = "disabled";
+};
+
+&bprot {
+	status = "okay";
+};
+
+&power {
+	status = "disabled";
+};
+
+&nvic {
+	status = "disabled";
+};
+
+&mwu {
+	status = "disabled";
+};

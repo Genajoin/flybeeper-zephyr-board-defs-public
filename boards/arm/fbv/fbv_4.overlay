@@ -1,0 +1,14 @@
+// Copyright (c) 2023 Nordic Semiconductor ASA
+// Copyright (c) 2023-2026 Alpisto d.o.o.
+// SPDX-License-Identifier: Apache-2.0
+
+/ {
+	compatible = "flybeeper,fbfv,rev4";
+};
+
+/* Обновляем только pinctrl для SPI2, так как spl06_node уже определен в основном файле fbv.dts */
+&spi2 {
+	pinctrl-0 = <&spi2_default>;
+	pinctrl-1 = <&spi2_sleep>;
+	pinctrl-names = "default", "sleep";
+};

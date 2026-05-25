@@ -1,0 +1,128 @@
+// Copyright (c) 2023 Nordic Semiconductor ASA
+// Copyright (c) 2023-2026 Alpisto d.o.o.
+// SPDX-License-Identifier: Apache-2.0
+
+/dts-v1/;
+#include <nordic/nrf52832_qfaa.dtsi>
+#include "fbfanet-pinctrl.dtsi"
+
+/ {
+	model = "FBFANET";
+	compatible = "flybeeper,fbfanet";
+
+	chosen {
+		zephyr,sram = &sram0;
+		zephyr,flash = &flash0;
+		zephyr,code-partition = &slot0_partition;
+	};
+
+	leds {
+		compatible = "gpio-leds";
+		led2: led_2 {
+			gpios = <&gpio0 19 GPIO_ACTIVE_LOW>;
+			label = "Blue LED";
+		};
+	};
+
+	vbatt {
+		status = "okay";
+		compatible = "voltage-divider";
+		io-channels = <&adc 7>;
+		output-ohms = <470000>;
+		full-ohms = <(1000000 + 470000)>;
+		// Режим «Открытый сток», также известный как «Открытый коллектор», представляет собой конфигурацию выхода, которая ведет себя как переключатель, который либо подключен к земле, либо отключен.
+		// если запишем 0 то на выходе будет 0, а если 1, то на выходе будет плавающее напряжение.
+		// значит потребление будет 4.2В/(1+3.9M)=1uA
+		power-gpios = <&gpio0 14 (GPIO_OPEN_DRAIN | GPIO_ACTIVE_LOW)>;
+	};
+	aliases {
+		bled = &led2;
+		rled = &led2;
+		gled = &led2;
+		lora0 = &lora;
+		watchdog0 = &wdt0;
+	};
+};
+
+&adc {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+	#io-channel-cells = <1>;
+};
+
+&spi2 {
+	compatible = "nordic,nrf-spi";
+	status = "okay";
+	cs-gpios = <&gpio0 22 GPIO_ACTIVE_LOW>;
+	pinctrl-0 = <&spi2_default>;
+	pinctrl-1 = <&spi2_sleep>;
+	pinctrl-names = "default", "sleep";
+	lora: sx1262@0 {
+		compatible = "semtech,sx1262";
+		reg = <0>;
+		label = "sx1262";
+		reset-gpios = <&gpio0 27 GPIO_ACTIVE_LOW>; // сброс по Low
+		busy-gpios = <&gpio0 26 GPIO_ACTIVE_HIGH>; // когда HI - занят
+		dio1-gpios = <&gpio0 11 GPIO_ACTIVE_HIGH>; // импульс Lo-HI-Lo 0.2 мс в конце передачи
+		// rx-enable-gpios = <&gpio0 12 GPIO_OPEN_SOURCE>;
+		tx-enable-gpios = <&gpio0 28 GPIO_ACTIVE_HIGH>;  // если HI то передает. соединен с DIO2
+		spi-max-frequency = <8000000>;
+		dio2-tx-enable; // использовать DIO2 для управления передачей (переключает режим антены)
+		// dio3-tcxo-voltage = <SX126X_DIO3_TCXO_3V0>;
+		//tcxo-power-startup-delay-ms = <5>;
+	};
+};
+
+&gpiote {
+	status = "okay";
+};
+
+&gpio0 {
+	status = "okay";
+};
+
+&temp {
+	status = "disabled";
+};
+
+&flash0 {
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		boot_partition: partition@0 {
+			label = "mcuboot";
+			reg = <0x0 0xc000>;
+		};
+		slot0_partition: partition@c000 {
+			label = "image-0";
+			reg = <0xc000 0x38000>;
+		};
+		slot1_partition: partition@44000 {
+			label = "image-1";
+			reg = <0x44000 0x38000>;
+		};
+		storage_partition: partition@7c000 {
+			label = "storage";
+			reg = <0x7c000 0x4000>;
+		};
+	};
+};
+
+&nfct {
+	status = "disabled";
+};
+
+&power {
+	status = "disabled";
+};
+
+&nvic {
+	status = "disabled";
+};
+
+&mwu {
+	status = "disabled";
+};

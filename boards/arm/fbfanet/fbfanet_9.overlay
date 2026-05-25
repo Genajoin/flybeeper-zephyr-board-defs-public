@@ -1,0 +1,19 @@
+// Copyright (c) 2023 Nordic Semiconductor ASA
+// Copyright (c) 2023-2026 Alpisto d.o.o.
+// SPDX-License-Identifier: Apache-2.0
+
+/ {
+	model = "FBFANET";
+	compatible = "flybeeper,fbfanet,rev9";
+
+	vbatt {
+		status = "okay";
+		compatible = "voltage-divider";
+		io-channels = <&adc 7>;
+		output-ohms = <1000000>;
+		full-ohms = <7000000>; // 7M total for 4.2V/7 = 0.6V max on ADC
+		// Оптимальный делитель для ADC с gain 1/6 и ref 0.6V
+		// Обеспечивает >20% запас для корректных измерений
+		power-gpios = <&gpio0 14 (GPIO_OPEN_DRAIN | GPIO_ACTIVE_LOW)>;
+	};
+};

@@ -1,0 +1,30 @@
+// Copyright (c) 2023 Nordic Semiconductor ASA
+// Copyright (c) 2023-2026 Alpisto d.o.o.
+// SPDX-License-Identifier: Apache-2.0
+
+/ {
+	compatible = "flybeeper,fbdk,rev1";
+	aliases {
+		lora0 = &lora;
+	};
+};
+
+&spi2 {
+	cs-gpios = <&gpio0 22 GPIO_ACTIVE_LOW>, <&gpio0 30 GPIO_ACTIVE_LOW>;
+	lora: sx1262@0 {
+		compatible = "semtech,sx1262";
+		reg = <0>;
+		label = "sx1262";
+		reset-gpios = <&gpio0 27 GPIO_ACTIVE_LOW>;
+		busy-gpios = <&gpio0 26 GPIO_ACTIVE_HIGH>;
+		dio1-gpios = <&gpio0 11 GPIO_ACTIVE_HIGH>;
+		tx-enable-gpios = <&gpio0 28 GPIO_ACTIVE_HIGH>;
+		spi-max-frequency = <8000000>;
+		dio2-tx-enable;
+	};
+	spl06_node: spi-device@1 {
+		compatible = "goertek,spl06";
+		reg = <1>;
+		spi-max-frequency = <8000000>;
+	};
+};

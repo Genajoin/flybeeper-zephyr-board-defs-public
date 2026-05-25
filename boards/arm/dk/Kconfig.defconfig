@@ -1,0 +1,14 @@
+# Copyright (c) 2024 Nordic Semiconductor ASA
+# Copyright (c) 2023-2026 Alpisto d.o.o.
+# SPDX-License-Identifier: Apache-2.0
+
+if BOARD_DK
+
+config BOARD
+	default "dk"
+
+config BT_CTLR
+   default BT
+
+
+endif

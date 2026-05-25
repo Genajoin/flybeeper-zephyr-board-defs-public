@@ -1,0 +1,33 @@
+# Copyright (c) 2024 Nordic Semiconductor ASA
+# Copyright (c) 2023-2026 Alpisto d.o.o.
+# SPDX-License-Identifier: Apache-2.0
+
+CONFIG_SOC_SERIES_NRF52X=y
+CONFIG_SOC_NRF52832_QFAA=y
+CONFIG_BOARD_DK=y
+
+# Enable MPU
+CONFIG_ARM_MPU=y
+
+# Enable hardware stack protection
+CONFIG_HW_STACK_PROTECTION=y
+
+CONFIG_BT=y
+CONFIG_GPIO=y
+CONFIG_GPIO_AS_PINRESET=y
+CONFIG_PINCTRL=y
+
+# Enable RTT
+CONFIG_USE_SEGGER_RTT=y
+
+# enable uart driver
+CONFIG_SERIAL=y
+
+# enable console
+CONFIG_CONSOLE=y
+CONFIG_UART_CONSOLE=y
+
+CONFIG_BT_DIS_MODEL="FBDK"
+CONFIG_BT_DEVICE_NAME="FBDK"
+CONFIG_BT_DIS_HW_REV=y
+CONFIG_BT_DIS_HW_REV_STR="0"
